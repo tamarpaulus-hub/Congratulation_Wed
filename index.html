@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wedding Celebration</title>
+
+<style>
+:root { --primary:#ff6f91; }
+
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    color:white;
+    overflow-x:hidden;
+}
+
+/* 🎥 Background video */
+#bgVideo{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    z-index:-1;
+    filter:brightness(0.6);
+}
+
+/* 🌸 Intro */
+#intro{
+    position:fixed;
+    inset:0;
+    background:black;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+}
+#intro h1{font-size:2.5rem;}
+#intro p{opacity:0.7}
+
+/* Layout */
+.container{max-width:600px;margin:auto;padding:30px 15px;text-align:center;}
+
+.card{
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.3);
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 0 40px rgba(255,105,180,0.3);
+}
+
+/* Buttons */
+button{
+    margin:8px;
+    padding:10px 18px;
+    border-radius:25px;
+    border:none;
+    background:var(--primary);
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+button:hover{
+    transform:scale(1.08);
+    box-shadow:0 0 20px rgba(255,255,255,0.6);
+}
+
+/* 📸 Gallery */
+.gallery{
+    column-count:2;
+    column-gap:10px;
+    padding:20px;
+}
+
+.img-box{
+    position:relative;
+    perspective:1000px;
+    animation: float 6s ease-in-out infinite;
+    transition: transform 0.2s ease;
+}
+
+/* Floating animation */
+@keyframes float{
+    0%{transform: translateY(0);}
+    50%{transform: translateY(-6px);}
+    100%{transform: translateY(0);}
+}
+
+/* Stop float when interacting */
+.img-box:hover{
+    animation:none;
+}
+
+.gallery img{
+    width:100%;
+    border-radius:12px;
+    margin-bottom:10px;
+    cursor:pointer;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* Hover zoom */
+.img-box:hover img{
+    transform: scale(1.08) rotate(1deg);
+    box-shadow:0 10px 30px rgba(255,105,180,0.6);
+}
+
+/* Caption */
+.caption{
+    position:absolute;
+    bottom:0;
+    width:100%;
+    background:rgba(0,0,0,0.5);
+    padding:5px;
+    opacity:0;
+    transition:0.3s;
+}
+.img-box:hover .caption{opacity:1;}
+
+/* Gradient overlay */
+.img-box::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(45deg,transparent,pink,transparent);
+    opacity:0;
+    transition:0.4s;
+    border-radius:12px;
+}
+.img-box:hover::after{opacity:0.35;}
+
+/* Lightbox */
+.lightbox{
+    position:fixed;
+    inset:0;
+    background:rgba(240,151,151,0.9);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+.lightbox img{
+    max-width:90%;
+    max-height:85%;
+    transform:scale(0.7);
+    transition:0.4s;
+}
+.lightbox.show img{
+    transform:scale(1);
+}
+
+/* Timeline */
+.event{
+    opacity:0;
+    transform:translateY(30px);
+    transition:0.8s;
+}
+.event.show{opacity:1;transform:translateY(0);}
+
+/* Canvas */
+canvas{position:fixed;inset:0;pointer-events:none;}
+</style>
+</head>
+
+<body>
+
+<!-- <video autoplay muted loop id="bgVideo">
+<source src="Wedding.mp4" type="video/mp4">
+</video> -->
+
+<div id="intro">
+<h1>Felix ❤️ Anju</h1>
+<p>Tap to Enter</p>
+</div>
+
+<canvas id="fx"></canvas>
+
+<div class="container">
+<div class="card">
+<h1>💖 Wedding Celebration 💖</h1>
+<div><b>Felix & Anju</b></div>
+<div>May 01, 2026</div>
+
+<button onclick="startTyping()">💌 Message</button>
+<button onclick="launchFireworks()">🎇 Celebrate</button>
+<button onclick="toggleMusic()">🎵 Music</button>
+
+<div id="typing"></div>
+</div>
+</div>
+
+<!-- 📸 Gallery -->
+<div class="gallery" id="gallery">
+<div class="img-box"><img src="/img/Pria-Mempelai-Cute-Gemoy-4.png"><div class="caption">The Groom 💖</div></div>
+<div class="img-box"><img src="/img/Perempuan-Mempelai-Cute-Gemoy-3.png"><div class="caption">The Bride 💖</div></div>
+<div class="img-box"><img src="/img/Wed1.jpeg"><div class="caption">Together forever 💍</div></div>
+<div class="img-box"><img src="/img/wed2.jpeg"><div class="caption">A wonderful life together 💖</div></div>
+<div class="img-box"><img src="/img/wed3.jpeg"><div class="caption">Love forever grow 💕</div></div>
+<div class="img-box"><img src="/img/felix_anju.jpeg"><div class="caption">Now and forever 💕</div></div>
+</div>
+
+<div class="lightbox" id="lightbox"><img id="lightbox-img"></div>
+
+<!-- Timeline -->
+<div style="padding:50px">
+<div class="event">💑 First met</div>
+<div class="event">💍 Engagement</div>
+<div class="event">🏡 Building dreams</div>
+<div class="event">💖 Forever begins</div>
+</div>
+
+<audio id="music" loop>
+<source src="Saat bahagia - Ungu feat. Andien.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const music=document.getElementById("music");
+
+/* Intro */
+document.getElementById("intro").onclick=()=>{
+    document.getElementById("intro").style.display="none";
+    music.play();
+    launchFireworks();
+};
+
+/* Typing */
+const messages=[
+"Congratulation on your wedding day, dear friends! May your household always be filled with love 💖",
+"Your wedding day will come and go, but your love will forever grow 💕"
+];
+
+function startTyping(){
+let msg=messages[Math.floor(Math.random()*messages.length)];
+let el=document.getElementById("typing");
+let i=0;
+let t=setInterval(()=>{
+el.innerHTML=msg.substring(0,i++);
+if(i>msg.length)clearInterval(t);
+},40);
+}
+
+/* Music */
+function toggleMusic(){
+music.paused?music.play():music.pause();
+}
+
+/* Lightbox + 💖 burst */
+const imgs=document.querySelectorAll("#gallery img");
+const lb=document.getElementById("lightbox");
+const lbimg=document.getElementById("lightbox-img");
+
+imgs.forEach(img=>{
+    img.addEventListener("click",(e)=>{
+        lb.style.display="flex";
+        lbimg.src=img.src;
+        setTimeout(()=>lb.classList.add("show"),10);
+
+        for(let i=0;i<20;i++){
+            particles.push({
+                x:e.clientX,
+                y:e.clientY,
+                dx:(Math.random()-0.5)*5,
+                dy:(Math.random()-0.5)*5,
+                life:80,
+                type:"heart"
+            });
+        }
+    });
+});
+
+lb.addEventListener("click",()=>{
+    lb.classList.remove("show");
+    setTimeout(()=>lb.style.display="none",300);
+});
+
+/* 3D tilt */
+document.querySelectorAll(".img-box").forEach(box=>{
+    box.addEventListener("mousemove",e=>{
+        const rect = box.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const rotateX = -(y - rect.height/2) / 15;
+        const rotateY = (x - rect.width/2) / 15;
+
+        box.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+
+    box.addEventListener("mouseleave",()=>{
+        box.style.transform = "rotateX(0) rotateY(0)";
+    });
+});
+
+/* Canvas FX */
+const canvas=document.getElementById("fx");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let particles=[];
+
+function launchFireworks(){
+for(let i=0;i<80;i++){
+let angle=Math.random()*Math.PI*2;
+let speed=Math.random()*5+2;
+
+particles.push({
+x:canvas.width/2,
+y:canvas.height/2,
+dx:Math.cos(angle)*speed,
+dy:Math.sin(angle)*speed,
+life:100,
+color:`hsl(${Math.random()*360},100%,70%)`
+});
+}
+}
+
+/* Cursor hearts */
+document.addEventListener("mousemove",e=>{
+particles.push({
+x:e.clientX,
+y:e.clientY,
+dx:0,
+dy:1,
+life:60,
+type:"heart"
+});
+});
+
+function drawHeart(x,y){
+ctx.fillStyle="pink";
+ctx.beginPath();
+ctx.arc(x,y,3,0,Math.PI*2);
+ctx.fill();
+}
+
+function animate(){
+ctx.fillStyle="rgba(0,0,0,0.2)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+particles.forEach((p,i)=>{
+p.x+=p.dx;
+p.y+=p.dy;
+p.life--;
+
+if(p.type==="heart"){
+drawHeart(p.x,p.y);
+}else{
+ctx.beginPath();
+ctx.arc(p.x,p.y,2,0,Math.PI*2);
+ctx.fillStyle=p.color;
+ctx.fill();
+}
+
+if(p.life<=0)particles.splice(i,1);
+});
+
+requestAnimationFrame(animate);
+}
+animate();
+
+/* Scroll reveal */
+window.addEventListener("scroll",()=>{
+document.querySelectorAll(".event").forEach(el=>{
+if(el.getBoundingClientRect().top<window.innerHeight-50){
+el.classList.add("show");
+}
+});
+});
+</script>
+
+</body>
+</html>
